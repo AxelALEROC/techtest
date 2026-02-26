@@ -1,0 +1,22 @@
+logging:
+  level:
+    root: INFO
+    com.example.techtest: DEBUG
+
+app:
+  crypto:
+    # DEV ONLY: set a default key so you can run without env vars.
+    # This MUST be 32 bytes when decoded from Base64 (AES-256).
+    # Example below is 32 bytes of zeros, base64-encoded:
+    key-b64: ${APP_CRYPTO_KEY_B64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
