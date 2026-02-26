@@ -1,7 +1,7 @@
 logging:
   level:
     root: INFO
-    com.example.techtest: INFO
+    com.chakray.techtest: INFO
 
 app:
   crypto:
