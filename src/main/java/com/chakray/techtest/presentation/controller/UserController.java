@@ -107,6 +107,7 @@ public class UserController {
     }
 
     private UserResponse toResponse(User user) {
+        // Sanitize domain output: API responses must never expose the stored password.
         return new UserResponse(
                 user.id(),
                 user.name(),
