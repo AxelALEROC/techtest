@@ -15,3 +15,9 @@ $env:SPRING_PROFILES_ACTIVE="dev"
 
 # Run application
 .\mvnw spring-boot:run
+
+## AndresFormat (phone) assumption
+
+- Accepted formats: `10 digits` or `+countryCode` + `10 digits`
+- Current normalization removes spaces and dashes before validation
+- Regex in use (after normalization): `^(\\+\\d{1,3})?\\d{10}$`

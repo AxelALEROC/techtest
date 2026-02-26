@@ -1,5 +1,6 @@
 package com.chakray.techtest.application.service;
 
+import com.chakray.techtest.application.validation.PhoneValidator;
 import com.chakray.techtest.domain.exception.DuplicateTaxIdException;
 import com.chakray.techtest.domain.model.User;
 import com.chakray.techtest.domain.repository.UserRepository;
@@ -12,9 +13,11 @@ import org.springframework.stereotype.Service;
 public class DefaultUserService implements UserService {
 
     private final UserRepository userRepository;
+    private final PhoneValidator phoneValidator;
 
-    public DefaultUserService(UserRepository userRepository) {
+    public DefaultUserService(UserRepository userRepository, PhoneValidator phoneValidator) {
         this.userRepository = userRepository;
+        this.phoneValidator = phoneValidator;
     }
 
     @Override
@@ -30,13 +33,14 @@ public class DefaultUserService implements UserService {
         if (userRepository.existsByTaxId(taxId)) {
             throw new DuplicateTaxIdException(taxId);
         }
+        String normalizedPhone = phoneValidator.normalizeAndValidate(command.phone());
 
         User user = new User(
                 UUID.randomUUID(),
                 command.name(),
                 command.email(),
                 command.password(),
-                command.phone(),
+                normalizedPhone,
                 taxId,
                 null,
                 List.of());
