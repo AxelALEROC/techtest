@@ -1,17 +1,24 @@
 package com.chakray.techtest.presentation.controller;
 
+import com.chakray.techtest.application.service.UpdateUserCommand;
 import com.chakray.techtest.application.service.UserService;
+import com.chakray.techtest.domain.exception.InvalidPhoneException;
+import com.chakray.techtest.domain.exception.InvalidTaxIdException;
 import com.chakray.techtest.domain.model.Address;
 import com.chakray.techtest.domain.model.User;
+import com.chakray.techtest.presentation.dto.AddressRequest;
 import com.chakray.techtest.presentation.dto.AddressResponse;
 import com.chakray.techtest.presentation.dto.LoginRequest;
+import com.chakray.techtest.presentation.dto.UpdateUserRequest;
 import com.chakray.techtest.presentation.dto.UserResponse;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -44,6 +51,21 @@ public class UserController {
                 .build();
     }
 
+    @PatchMapping("/users/{id}")
+    public ResponseEntity<UserResponse> patchUpdate(
+            @PathVariable UUID id,
+            @RequestBody UpdateUserRequest request) {
+        try {
+            Optional<User> updatedUser = userService.patchUpdate(id, toUpdateCommand(request));
+            return updatedUser
+                    .map(this::toResponse)
+                    .map(ResponseEntity::ok)
+                    .orElseGet(() -> ResponseEntity.notFound().build());
+        } catch (InvalidPhoneException | InvalidTaxIdException | IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     private UserResponse toResponse(User user) {
         return new UserResponse(
                 user.id(),
@@ -62,5 +84,25 @@ public class UserController {
                 address.state(),
                 address.country(),
                 address.zipCode());
+    }
+
+    private UpdateUserCommand toUpdateCommand(UpdateUserRequest request) {
+        return new UpdateUserCommand(
+                request.name(),
+                request.email(),
+                request.phone(),
+                request.taxId(),
+                request.addresses() == null
+                        ? null
+                        : request.addresses().stream().map(this::toAddress).toList());
+    }
+
+    private Address toAddress(AddressRequest addressRequest) {
+        return new Address(
+                addressRequest.street(),
+                addressRequest.city(),
+                addressRequest.state(),
+                addressRequest.country(),
+                addressRequest.zipCode());
     }
 }
