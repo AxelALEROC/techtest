@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.time.zone.ZoneRulesException;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,7 @@ public class MadagascarTimeProvider implements TimeProvider {
 
     private final Clock clock;
 
+    @Autowired
     public MadagascarTimeProvider(@Value("${app.timezone:Africa/Antananarivo}") String timezone) {
         this(Clock.system(resolveZoneId(timezone)));
     }
