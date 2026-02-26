@@ -1,0 +1,871 @@
+﻿{
+    "info":  {
+                 "_postman_id":  "b92f188d-8b1e-420e-9559-c124eb321532",
+                 "name":  "Chakray Tech Test - Users API",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "Health",
+                     "item":  [
+                                  {
+                                      "name":  "GET /actuator/health",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/actuator/health",
+                                                      "description":  "Simple smoke check endpoint."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Health OK",
+                                                           "originalRequest":  {
+                                                                                   "method":  "GET",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/actuator/health"
+                                                                               },
+                                                           "status":  "OK",
+                                                           "code":  200,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\"status\":\"UP\"}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ]
+                                  }
+                              ],
+                     "description":  "Basic smoke checks."
+                 },
+                 {
+                     "name":  "Dev Flow (seeded users)",
+                     "item":  [
+                                  {
+                                      "name":  "POST /login (seeded user success)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/login",
+                                                      "description":  "Uses dev/test seeded credentials. In prod, either skip this request or set `devTaxId`/`devPassword` to a user you created first.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{devTaxId}}\",\n  \"password\": \"{{devPassword}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Login Success",
+                                                           "originalRequest":  {
+                                                                                   "method":  "POST",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/login"
+                                                                               },
+                                                           "status":  "OK",
+                                                           "code":  200,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"id\": \"11111111-1111-1111-1111-111111111111\",\n  \"name\": \"Ana Torres\",\n  \"email\": \"ana.torres@example.com\",\n  \"phone\": \"5512345678\",\n  \"tax_id\": \"MOPA800101AB1\",\n  \"created_at\": \"26-02-2026 10:30\",\n  \"addresses\": [\n    {\n      \"street\": \"Av. Reforma 100\",\n      \"city\": \"Ciudad de Mexico\",\n      \"state\": \"CDMX\",\n      \"country\": \"Mexico\",\n      \"zip_code\": \"06600\"\n    }\n  ]\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 200\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "const body = pm.response.json();",
+                                                                                    "pm.test(\u0027Response is sanitized\u0027, function () {",
+                                                                                    "  pm.expect(body).to.not.have.property(\u0027password\u0027);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "GET /users (list)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users",
+                                                      "description":  "Lists users without filters."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "List Users",
+                                                           "originalRequest":  {
+                                                                                   "method":  "GET",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users"
+                                                                               },
+                                                           "status":  "OK",
+                                                           "code":  200,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "[\n  {\n    \"id\": \"11111111-1111-1111-1111-111111111111\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"phone\": \"5512345678\",\n    \"tax_id\": \"MOPA800101AB1\",\n    \"created_at\": \"26-02-2026 10:30\",\n    \"addresses\": [\n      {\n        \"street\": \"Av. Reforma 100\",\n        \"city\": \"Ciudad de Mexico\",\n        \"state\": \"CDMX\",\n        \"country\": \"Mexico\",\n        \"zip_code\": \"06600\"\n      }\n    ]\n  }\n]",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 200\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "const body = pm.response.json();",
+                                                                                    "pm.test(\u0027Returns an array\u0027, function () {",
+                                                                                    "  pm.expect(Array.isArray(body)).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "GET /users (filter + sort)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users?filter=name+co+an\u0026sortedBy=name",
+                                                      "description":  "Valid combined query. The API applies filter first, then sort."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Filtered And Sorted",
+                                                           "originalRequest":  {
+                                                                                   "method":  "GET",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users?filter=name+co+an\u0026sortedBy=name"
+                                                                               },
+                                                           "status":  "OK",
+                                                           "code":  200,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "[\n  {\n    \"id\": \"11111111-1111-1111-1111-111111111111\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"phone\": \"5512345678\",\n    \"tax_id\": \"MOPA800101AB1\",\n    \"created_at\": \"26-02-2026 10:30\",\n    \"addresses\": [\n      {\n        \"street\": \"Av. Reforma 100\",\n        \"city\": \"Ciudad de Mexico\",\n        \"state\": \"CDMX\",\n        \"country\": \"Mexico\",\n        \"zip_code\": \"06600\"\n      }\n    ]\n  }\n]",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 200\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(200);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ],
+                     "description":  "Requires dev/test seeder. In prod, skip this folder unless you assign values to `devTaxId` and `devPassword` for an existing user."
+                 },
+                 {
+                     "name":  "CRUD Flow (works in dev or prod)",
+                     "item":  [
+                                  {
+                                      "name":  "POST /users (create valid)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users",
+                                                      "description":  "Creates a user and stores `id` into collection variable `userId` for subsequent PATCH/DELETE requests.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Pat Evaluator\",\n  \"email\": \"user.{{newTaxId}}@example.com\",\n  \"password\": \"{{newPassword}}\",\n  \"phone\": \"5512346789\",\n  \"tax_id\": \"{{newTaxId}}\",\n  \"addresses\": [\n    {\n      \"street\": \"Calle 1 #123\",\n      \"city\": \"Guadalajara\",\n      \"state\": \"Jalisco\",\n      \"country\": \"Mexico\",\n      \"zip_code\": \"44100\"\n    }\n  ]\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "User Created",
+                                                           "originalRequest":  {
+                                                                                   "method":  "POST",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users"
+                                                                               },
+                                                           "status":  "Created",
+                                                           "code":  201,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"id\": \"22222222-2222-2222-2222-222222222222\",\n  \"name\": \"Pat Evaluator\",\n  \"email\": \"user.ABCD9001011A2@example.com\",\n  \"phone\": \"5512346789\",\n  \"tax_id\": \"ABCD9001011A2\",\n  \"created_at\": \"26-02-2026 10:35\",\n  \"addresses\": [\n    {\n      \"street\": \"Calle 1 #123\",\n      \"city\": \"Guadalajara\",\n      \"state\": \"Jalisco\",\n      \"country\": \"Mexico\",\n      \"zip_code\": \"44100\"\n    }\n  ]\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 201\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "const body = pm.response.json();",
+                                                                                    "pm.test(\u0027Response contains id\u0027, function () {",
+                                                                                    "  pm.expect(body).to.have.property(\u0027id\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Password is not serialized\u0027, function () {",
+                                                                                    "  pm.expect(body).to.not.have.property(\u0027password\u0027);",
+                                                                                    "});",
+                                                                                    "pm.collectionVariables.set(\u0027userId\u0027, body.id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "GET /users (list after create)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users?sortedBy=created_at",
+                                                      "description":  "Lists users sorted by an allowed field after creating a new user."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "List Users Sorted",
+                                                           "originalRequest":  {
+                                                                                   "method":  "GET",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users?sortedBy=created_at"
+                                                                               },
+                                                           "status":  "OK",
+                                                           "code":  200,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "[\n  {\n    \"id\": \"11111111-1111-1111-1111-111111111111\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"phone\": \"5512345678\",\n    \"tax_id\": \"MOPA800101AB1\",\n    \"created_at\": \"26-02-2026 10:30\",\n    \"addresses\": [\n      {\n        \"street\": \"Av. Reforma 100\",\n        \"city\": \"Ciudad de Mexico\",\n        \"state\": \"CDMX\",\n        \"country\": \"Mexico\",\n        \"zip_code\": \"06600\"\n      }\n    ]\n  }\n]",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "PATCH /users/{id} (valid partial update)",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users/{{userId}}",
+                                                      "description":  "Partial update. Requires `userId` from `POST /users (create valid)`.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Pat Evaluator Updated\",\n  \"email\": \"updated.{{newTaxId}}@example.com\",\n  \"phone\": \"+525512345678\",\n  \"tax_id\": \"{{newTaxId}}\",\n  \"addresses\": [\n    {\n      \"street\": \"Av. Vallarta 456\",\n      \"city\": \"Guadalajara\",\n      \"state\": \"Jalisco\",\n      \"country\": \"Mexico\",\n      \"zip_code\": \"44110\"\n    }\n  ]\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "User Updated",
+                                                           "originalRequest":  {
+                                                                                   "method":  "PATCH",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users/{{userId}}"
+                                                                               },
+                                                           "status":  "OK",
+                                                           "code":  200,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"id\": \"22222222-2222-2222-2222-222222222222\",\n  \"name\": \"Pat Evaluator Updated\",\n  \"email\": \"updated.ABCD9001011A2@example.com\",\n  \"phone\": \"+525512345678\",\n  \"tax_id\": \"ABCD9001011A2\",\n  \"created_at\": \"26-02-2026 10:35\",\n  \"addresses\": [\n    {\n      \"street\": \"Av. Vallarta 456\",\n      \"city\": \"Guadalajara\",\n      \"state\": \"Jalisco\",\n      \"country\": \"Mexico\",\n      \"zip_code\": \"44110\"\n    }\n  ]\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 200\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "const body = pm.response.json();",
+                                                                                    "pm.test(\u0027Updated response is sanitized\u0027, function () {",
+                                                                                    "  pm.expect(body).to.not.have.property(\u0027password\u0027);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Returned id matches userId variable\u0027, function () {",
+                                                                                    "  pm.expect(body.id).to.eql(pm.collectionVariables.get(\u0027userId\u0027));",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "DELETE /users/{id} (delete existing)",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users/{{userId}}",
+                                                      "description":  "Deletes the user created in the CRUD flow. Requires `userId`."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "User Deleted",
+                                                           "originalRequest":  {
+                                                                                   "method":  "DELETE",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users/{{userId}}"
+                                                                               },
+                                                           "status":  "No Content",
+                                                           "code":  204,
+                                                           "header":  [
+
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "",
+                                                           "_postman_previewlanguage":  "text"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 204\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(204);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ],
+                     "description":  "Works in dev and prod. Run create first to populate `userId`, then patch/delete."
+                 },
+                 {
+                     "name":  "Error Cases",
+                     "item":  [
+                                  {
+                                      "name":  "POST /users (duplicate tax_id -\u003e 409)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users",
+                                                      "description":  "Expected 409 in dev/test (uses seeded `devTaxId`). In prod, set `devTaxId` to an existing taxId before running.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Duplicate Seed User\",\n  \"email\": \"duplicate.seed@example.com\",\n  \"password\": \"Pass1234!\",\n  \"phone\": \"5511112233\",\n  \"tax_id\": \"{{devTaxId}}\",\n  \"addresses\": [\n    {\n      \"street\": \"Calle 99\",\n      \"city\": \"Puebla\",\n      \"state\": \"Puebla\",\n      \"country\": \"Mexico\",\n      \"zip_code\": \"72000\"\n    }\n  ]\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Duplicate taxId",
+                                                           "originalRequest":  {
+                                                                                   "method":  "POST",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users"
+                                                                               },
+                                                           "status":  "Conflict",
+                                                           "code":  409,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"timestamp\": \"2026-02-26T16:35:00Z\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"User with taxId already exists: MOPA800101AB1\",\n  \"path\": \"/users\"\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 409\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(409);",
+                                                                                    "});",
+                                                                                    "const err = pm.response.json();",
+                                                                                    "[\u0027timestamp\u0027,\u0027status\u0027,\u0027error\u0027,\u0027message\u0027,\u0027path\u0027].forEach(function (k) { pm.expect(err).to.have.property(k); });",
+                                                                                    "pm.expect(err.status).to.eql(409);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "POST /login (invalid credentials -\u003e 401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/login",
+                                                      "description":  "Expected 401. In prod, set `devTaxId` to an existing user or create one first.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{devTaxId}}\",\n  \"password\": \"wrong-password\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Invalid credentials",
+                                                           "originalRequest":  {
+                                                                                   "method":  "POST",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/login"
+                                                                               },
+                                                           "status":  "Unauthorized",
+                                                           "code":  401,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"timestamp\": \"2026-02-26T16:35:10Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Invalid credentials\",\n  \"path\": \"/login\"\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 401\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(401);",
+                                                                                    "});",
+                                                                                    "const err = pm.response.json();",
+                                                                                    "[\u0027timestamp\u0027,\u0027status\u0027,\u0027error\u0027,\u0027message\u0027,\u0027path\u0027].forEach(function (k) { pm.expect(err).to.have.property(k); });",
+                                                                                    "pm.expect(err.status).to.eql(401);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "GET /users (invalid sortedBy -\u003e 400)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users?sortedBy=password",
+                                                      "description":  "Expected 400 because `password` is not an allowed sort field."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Invalid sortedBy",
+                                                           "originalRequest":  {
+                                                                                   "method":  "GET",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users?sortedBy=password"
+                                                                               },
+                                                           "status":  "Bad Request",
+                                                           "code":  400,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"timestamp\": \"2026-02-26T16:35:20Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Invalid sortedBy field: password\",\n  \"path\": \"/users\"\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 400\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "const err = pm.response.json();",
+                                                                                    "[\u0027timestamp\u0027,\u0027status\u0027,\u0027error\u0027,\u0027message\u0027,\u0027path\u0027].forEach(function (k) { pm.expect(err).to.have.property(k); });",
+                                                                                    "pm.expect(err.status).to.eql(400);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "GET /users (invalid filter syntax -\u003e 400)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users?filter=name+eq+",
+                                                      "description":  "Expected 400 due to invalid filter syntax (empty value)."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Invalid filter syntax",
+                                                           "originalRequest":  {
+                                                                                   "method":  "GET",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users?filter=name+eq+"
+                                                                               },
+                                                           "status":  "Bad Request",
+                                                           "code":  400,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"timestamp\": \"2026-02-26T16:35:30Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Invalid filter syntax. Expected \u0027field+op+value\u0027. Received: name+eq+\",\n  \"path\": \"/users\"\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 400\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "const err = pm.response.json();",
+                                                                                    "[\u0027timestamp\u0027,\u0027status\u0027,\u0027error\u0027,\u0027message\u0027,\u0027path\u0027].forEach(function (k) { pm.expect(err).to.have.property(k); });",
+                                                                                    "pm.expect(err.status).to.eql(400);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "PATCH /users/{id} (invalid phone -\u003e 400)",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users/{{userId}}",
+                                                      "description":  "Expected 400 when `userId` exists. If you already deleted the user in the CRUD flow, run create again first to repopulate `userId`.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"phone\": \"abc\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "Invalid phone",
+                                                           "originalRequest":  {
+                                                                                   "method":  "PATCH",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users/{{userId}}"
+                                                                               },
+                                                           "status":  "Bad Request",
+                                                           "code":  400,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \"timestamp\": \"2026-02-26T16:35:40Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Invalid phone format: abc\",\n  \"path\": \"/users/22222222-2222-2222-2222-222222222222\"\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 400\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "const err = pm.response.json();",
+                                                                                    "[\u0027timestamp\u0027,\u0027status\u0027,\u0027error\u0027,\u0027message\u0027,\u0027path\u0027].forEach(function (k) { pm.expect(err).to.have.property(k); });",
+                                                                                    "pm.expect(err.status).to.eql(400);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "DELETE /users/{id} (not found -\u003e 404)",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users/00000000-0000-0000-0000-000000000000",
+                                                      "description":  "Expected 404 for a non-existing UUID."
+                                                  },
+                                      "response":  [
+                                                       {
+                                                           "name":  "User not found",
+                                                           "originalRequest":  {
+                                                                                   "method":  "DELETE",
+                                                                                   "header":  [
+
+                                                                                              ],
+                                                                                   "url":  "{{baseUrl}}/users/00000000-0000-0000-0000-000000000000"
+                                                                               },
+                                                           "status":  "Not Found",
+                                                           "code":  404,
+                                                           "header":  [
+                                                                          {
+                                                                              "key":  "Content-Type",
+                                                                              "value":  "application/json"
+                                                                          }
+                                                                      ],
+                                                           "cookie":  [
+
+                                                                      ],
+                                                           "body":  "{\n  \\\"timestamp\\\": \\\"2026-02-26T16:35:50Z\\\",\n  \\\"status\\\": 404,\n  \\\"error\\\": \\\"Not Found\\\",\n  \\\"message\\\": \\\"User not found: 00000000-0000-0000-0000-000000000000\\\",\n  \\\"path\\\": \\\"/users/00000000-0000-0000-0000-000000000000\\\"\n}",
+                                                           "_postman_previewlanguage":  "json"
+                                                       }
+                                                   ],
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status is 404\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(404);",
+                                                                                    "});",
+                                                                                    "const err = pm.response.json();",
+                                                                                    "[\u0027timestamp\u0027,\u0027status\u0027,\u0027error\u0027,\u0027message\u0027,\u0027path\u0027].forEach(function (k) { pm.expect(err).to.have.property(k); });",
+                                                                                    "pm.expect(err.status).to.eql(404);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ],
+                     "description":  "Expected failures to validate global error mapping (400/401/404/409)."
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://localhost:8080"
+                     },
+                     {
+                         "key":  "userId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "devTaxId",
+                         "value":  "MOPA800101AB1"
+                     },
+                     {
+                         "key":  "devPassword",
+                         "value":  "Pass1234!"
+                     },
+                     {
+                         "key":  "newTaxId",
+                         "value":  "ABCD9001011A2"
+                     },
+                     {
+                         "key":  "newPassword",
+                         "value":  "Pass1234!"
+                     }
+                 ]
+}
