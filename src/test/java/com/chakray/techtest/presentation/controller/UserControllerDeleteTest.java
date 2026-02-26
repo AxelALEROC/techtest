@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.chakray.techtest.application.service.UserService;
@@ -45,7 +46,12 @@ class UserControllerDeleteTest {
         when(userService.delete(eq(id))).thenReturn(false);
 
         mockMvc.perform(delete("/users/{id}", id))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("User not found: " + id))
+                .andExpect(jsonPath("$.path").value("/users/" + id));
 
         verify(userService).delete(id);
     }

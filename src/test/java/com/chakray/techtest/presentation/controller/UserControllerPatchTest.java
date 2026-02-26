@@ -98,7 +98,12 @@ class UserControllerPatchTest {
         mockMvc.perform(patch("/users/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("User not found: " + id))
+                .andExpect(jsonPath("$.path").value("/users/" + id));
 
         verify(userService).patchUpdate(id, new UpdateUserCommand(null, null, null, null, null));
     }
@@ -116,7 +121,12 @@ class UserControllerPatchTest {
                                   "phone": "invalid"
                                 }
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Invalid phone format: invalid"))
+                .andExpect(jsonPath("$.path").value("/users/" + id));
 
         verify(userService).patchUpdate(id, new UpdateUserCommand(null, null, "invalid", null, null));
     }

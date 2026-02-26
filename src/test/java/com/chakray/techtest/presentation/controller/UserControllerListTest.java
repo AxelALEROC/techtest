@@ -76,7 +76,12 @@ class UserControllerListTest {
                 .thenThrow(new InvalidSortFieldException("password"));
 
         mockMvc.perform(get("/users").param("sortedBy", "password"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Invalid sortedBy field: password"))
+                .andExpect(jsonPath("$.path").value("/users"));
 
         verify(userService).list(null, "password");
     }
@@ -87,7 +92,12 @@ class UserControllerListTest {
                 .thenThrow(new InvalidFilterSyntaxException("name+eq+"));
 
         mockMvc.perform(get("/users").param("filter", "name+eq+"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Invalid filter syntax. Expected 'field+op+value'. Received: name+eq+"))
+                .andExpect(jsonPath("$.path").value("/users"));
 
         verify(userService).list("name+eq+", null);
     }

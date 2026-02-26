@@ -110,7 +110,12 @@ class UserControllerCreateTest {
                                   "tax_id": "MOPA800101AB1"
                                 }
                                 """))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"))
+                .andExpect(jsonPath("$.message").value("User with taxId already exists: MOPA800101AB1"))
+                .andExpect(jsonPath("$.path").value("/users"));
 
         verify(userService).create(expectedCommand);
     }
@@ -138,7 +143,12 @@ class UserControllerCreateTest {
                                   "tax_id": "invalid"
                                 }
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Invalid taxId format: invalid"))
+                .andExpect(jsonPath("$.path").value("/users"));
 
         verify(userService).create(expectedCommand);
     }
