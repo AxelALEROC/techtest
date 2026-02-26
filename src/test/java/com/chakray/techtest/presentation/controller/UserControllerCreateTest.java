@@ -14,6 +14,7 @@ import com.chakray.techtest.domain.exception.DuplicateTaxIdException;
 import com.chakray.techtest.domain.exception.InvalidTaxIdException;
 import com.chakray.techtest.domain.model.Address;
 import com.chakray.techtest.domain.model.User;
+import com.chakray.techtest.presentation.exception.GlobalExceptionHandler;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +31,9 @@ class UserControllerCreateTest {
     @BeforeEach
     void setUp() {
         userService = mock(UserService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(userService)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(userService))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test

@@ -3,13 +3,8 @@ package com.chakray.techtest.presentation.controller;
 import com.chakray.techtest.application.service.CreateUserCommand;
 import com.chakray.techtest.application.service.UpdateUserCommand;
 import com.chakray.techtest.application.service.UserService;
-import com.chakray.techtest.domain.exception.DuplicateTaxIdException;
-import com.chakray.techtest.domain.exception.InvalidFilterFieldException;
-import com.chakray.techtest.domain.exception.InvalidFilterOperatorException;
-import com.chakray.techtest.domain.exception.InvalidFilterSyntaxException;
-import com.chakray.techtest.domain.exception.InvalidPhoneException;
-import com.chakray.techtest.domain.exception.InvalidSortFieldException;
-import com.chakray.techtest.domain.exception.InvalidTaxIdException;
+import com.chakray.techtest.domain.exception.InvalidCredentialsException;
+import com.chakray.techtest.domain.exception.UserNotFoundException;
 import com.chakray.techtest.domain.model.Address;
 import com.chakray.techtest.domain.model.User;
 import com.chakray.techtest.presentation.dto.AddressRequest;
@@ -19,7 +14,6 @@ import com.chakray.techtest.presentation.dto.LoginRequest;
 import com.chakray.techtest.presentation.dto.UpdateUserRequest;
 import com.chakray.techtest.presentation.dto.UserResponse;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -47,44 +41,30 @@ public class UserController {
         return userService.login(request.username(), request.password())
                 .map(this::toResponse)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+                .orElseThrow(InvalidCredentialsException::new);
     }
 
     @PostMapping("/users")
     public ResponseEntity<UserResponse> create(@RequestBody CreateUserRequest request) {
-        try {
-            User createdUser = userService.create(toCreateCommand(request));
-            return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(createdUser));
-        } catch (DuplicateTaxIdException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (InvalidPhoneException | InvalidTaxIdException | IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        User createdUser = userService.create(toCreateCommand(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(createdUser));
     }
 
     @GetMapping("/users")
     public ResponseEntity<List<UserResponse>> list(
             @RequestParam(required = false) String sortedBy,
             @RequestParam(required = false) String filter) {
-        try {
-            List<UserResponse> users = userService.list(filter, sortedBy)
-                    .stream()
-                    .map(this::toResponse)
-                    .toList();
-            return ResponseEntity.ok(users);
-        } catch (InvalidSortFieldException
-                | InvalidFilterFieldException
-                | InvalidFilterOperatorException
-                | InvalidFilterSyntaxException
-                | IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        List<UserResponse> users = userService.list(filter, sortedBy)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(users);
     }
 
     @DeleteMapping("/users/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         if (!userService.delete(id)) {
-            return ResponseEntity.notFound().build();
+            throw new UserNotFoundException(id);
         }
         return ResponseEntity.noContent()
                 .header(HttpHeaders.CONTENT_LENGTH, "0")
@@ -95,15 +75,9 @@ public class UserController {
     public ResponseEntity<UserResponse> patchUpdate(
             @PathVariable UUID id,
             @RequestBody UpdateUserRequest request) {
-        try {
-            Optional<User> updatedUser = userService.patchUpdate(id, toUpdateCommand(request));
-            return updatedUser
-                    .map(this::toResponse)
-                    .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound().build());
-        } catch (InvalidPhoneException | InvalidTaxIdException | IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        User updatedUser = userService.patchUpdate(id, toUpdateCommand(request))
+                .orElseThrow(() -> new UserNotFoundException(id));
+        return ResponseEntity.ok(toResponse(updatedUser));
     }
 
     private UserResponse toResponse(User user) {

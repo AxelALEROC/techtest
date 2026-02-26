@@ -13,6 +13,7 @@ import com.chakray.techtest.domain.exception.InvalidFilterSyntaxException;
 import com.chakray.techtest.domain.exception.InvalidSortFieldException;
 import com.chakray.techtest.domain.model.Address;
 import com.chakray.techtest.domain.model.User;
+import com.chakray.techtest.presentation.exception.GlobalExceptionHandler;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +29,9 @@ class UserControllerListTest {
     @BeforeEach
     void setUp() {
         userService = mock(UserService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(userService)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(userService))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
