@@ -21,23 +21,25 @@ public class SupportedFieldUserFilterProcessor implements UserFilterProcessor {
             "tax_id", user -> nullSafe(user.taxId()),
             "created_at", user -> nullSafe(user.createdAt()));
 
+    private final UserFilterParser userFilterParser;
+
+    public SupportedFieldUserFilterProcessor(UserFilterParser userFilterParser) {
+        this.userFilterParser = userFilterParser;
+    }
+
     @Override
     public List<User> apply(List<User> users, String filter) {
         Objects.requireNonNull(users, "users must not be null");
         Objects.requireNonNull(filter, "filter must not be null");
 
-        String[] parts = normalizeInput(filter).split("\\s+", 3);
-        if (parts.length != 3) {
-            throw new IllegalArgumentException("Invalid filter syntax");
-        }
-
-        String field = parts[0].toLowerCase();
-        String operator = parts[1].toLowerCase();
-        String value = parts[2];
+        ParsedUserFilter parsed = userFilterParser.parse(filter);
+        String field = parsed.field().toLowerCase();
+        String operator = parsed.operator().toLowerCase();
+        String value = parsed.value();
 
         Function<User, String> extractor = FIELD_EXTRACTORS.get(field);
         if (extractor == null) {
-            throw new InvalidFilterFieldException(parts[0]);
+            throw new InvalidFilterFieldException(parsed.field());
         }
 
         Predicate<String> predicate = predicateFor(operator, value);
@@ -57,10 +59,6 @@ public class SupportedFieldUserFilterProcessor implements UserFilterProcessor {
             case "ew" -> actual -> nullSafe(actual).toLowerCase().endsWith(expected);
             default -> throw new InvalidFilterOperatorException(operator);
         };
-    }
-
-    private String normalizeInput(String filter) {
-        return filter.trim().replace('+', ' ');
     }
 
     private static String nullSafe(String value) {

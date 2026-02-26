@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.chakray.techtest.domain.exception.InvalidFilterFieldException;
 import com.chakray.techtest.domain.exception.InvalidFilterOperatorException;
+import com.chakray.techtest.domain.exception.InvalidFilterSyntaxException;
 import com.chakray.techtest.domain.model.User;
 import java.util.List;
 import java.util.UUID;
@@ -12,7 +13,8 @@ import org.junit.jupiter.api.Test;
 
 class SupportedFieldUserFilterProcessorTest {
 
-    private final SupportedFieldUserFilterProcessor processor = new SupportedFieldUserFilterProcessor();
+    private final SupportedFieldUserFilterProcessor processor =
+            new SupportedFieldUserFilterProcessor(new UserFilterParser());
 
     @Test
     void shouldFilterContainsCaseInsensitive() {
@@ -57,6 +59,11 @@ class SupportedFieldUserFilterProcessorTest {
     @Test
     void shouldThrowForInvalidOperator() {
         assertThrows(InvalidFilterOperatorException.class, () -> processor.apply(users(), "name ne ana"));
+    }
+
+    @Test
+    void shouldThrowForInvalidSyntax() {
+        assertThrows(InvalidFilterSyntaxException.class, () -> processor.apply(users(), "name+eq"));
     }
 
     private List<User> users() {
