@@ -263,8 +263,14 @@ Generate a valid Base64 key in PowerShell:
 
 ```powershell
 $bytes = New-Object byte[] 32
-[System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-[Convert]::ToBase64String($bytes)
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $rng.GetBytes($bytes)
+    [Convert]::ToBase64String($bytes)
+}
+finally {
+    $rng.Dispose()
+}
 ```
 
 ## Run Locally
@@ -311,6 +317,12 @@ docker build -t techtest-users-api .
 docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=dev techtest-users-api
 ```
 
+Notes:
+
+- In `dev`, seed users are loaded automatically (`dev/test` profiles only)
+- If you run in foreground, stop with `Ctrl + C`
+- Because `--rm` is used, the container is removed automatically when it stops
+
 ### Run image (prod)
 
 ```bash
@@ -319,6 +331,60 @@ docker run --rm -p 8080:8080 \
   -e APP_CRYPTO_KEY_B64=YOUR_BASE64_AES256_KEY \
   techtest-users-api
 ```
+
+Notes:
+
+- In `prod`, seed users are **not** loaded
+- Create a user first with `POST /users`, then test `POST /login`
+
+### Run image (prod) with generated key (PowerShell)
+
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+  $rng.GetBytes($bytes)
+  $key = [Convert]::ToBase64String($bytes)
+}
+finally {
+  $rng.Dispose()
+}
+
+docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=prod -e APP_CRYPTO_KEY_B64="$key" techtest-users-api
+```
+
+### Stop a running Docker container
+
+If you started it in foreground (`docker run ...` without `-d`):
+
+- Press `Ctrl + C`
+
+If you started it in detached mode (`-d`):
+
+```bash
+docker ps
+docker stop <container_id_or_name>
+```
+
+### Quick API checks in Docker
+
+#### Dev (`dev`)
+
+Use seeded credentials:
+
+```json
+{
+  "username": "MOPA800101AB1",
+  "password": "Pass1234!"
+}
+```
+
+#### Prod (`prod`)
+
+Recommended sequence:
+
+1. `POST /users`
+2. `POST /login` with the same `tax_id` and password
 
 ## Running Tests
 
