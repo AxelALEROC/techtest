@@ -7,6 +7,7 @@ import com.chakray.techtest.domain.model.User;
 import com.chakray.techtest.domain.repository.UserRepository;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -16,14 +17,17 @@ public class DefaultUserService implements UserService {
     private final UserRepository userRepository;
     private final PhoneValidator phoneValidator;
     private final TaxIdValidator taxIdValidator;
+    private final CryptoService cryptoService;
 
     public DefaultUserService(
             UserRepository userRepository,
             PhoneValidator phoneValidator,
-            TaxIdValidator taxIdValidator) {
+            TaxIdValidator taxIdValidator,
+            CryptoService cryptoService) {
         this.userRepository = userRepository;
         this.phoneValidator = phoneValidator;
         this.taxIdValidator = taxIdValidator;
+        this.cryptoService = cryptoService;
     }
 
     @Override
@@ -41,17 +45,28 @@ public class DefaultUserService implements UserService {
             throw new DuplicateTaxIdException(taxId);
         }
         String normalizedPhone = phoneValidator.normalizeAndValidate(command.phone());
+        String encryptedPassword = cryptoService.encrypt(command.password());
 
         User user = new User(
                 UUID.randomUUID(),
                 command.name(),
                 command.email(),
-                command.password(),
+                encryptedPassword,
                 normalizedPhone,
                 taxId,
                 null,
                 List.of());
 
         userRepository.save(user);
+    }
+
+    @Override
+    public Optional<User> login(String taxId, String password) {
+        Objects.requireNonNull(password, "password must not be null");
+        String normalizedTaxId = taxIdValidator.normalizeAndValidate(taxId);
+
+        return userRepository.findByTaxId(normalizedTaxId)
+                .filter(user -> user.password() != null)
+                .filter(user -> cryptoService.decrypt(user.password()).equals(password));
     }
 }
