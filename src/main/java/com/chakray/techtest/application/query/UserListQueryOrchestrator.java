@@ -3,6 +3,9 @@ package com.chakray.techtest.application.query;
 import com.chakray.techtest.domain.model.User;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
+
+@Component
 public class UserListQueryOrchestrator {
 
     private final UserFilterProcessor userFilterProcessor;

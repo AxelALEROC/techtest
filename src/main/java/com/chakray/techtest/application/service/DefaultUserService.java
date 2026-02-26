@@ -1,8 +1,10 @@
 package com.chakray.techtest.application.service;
 
+import com.chakray.techtest.application.query.UserListQueryOrchestrator;
 import com.chakray.techtest.application.validation.PhoneValidator;
 import com.chakray.techtest.application.validation.TaxIdValidator;
 import com.chakray.techtest.domain.exception.DuplicateTaxIdException;
+import com.chakray.techtest.domain.model.Address;
 import com.chakray.techtest.domain.model.User;
 import com.chakray.techtest.domain.repository.UserRepository;
 import java.util.List;
@@ -19,18 +21,21 @@ public class DefaultUserService implements UserService {
     private final TaxIdValidator taxIdValidator;
     private final CryptoService cryptoService;
     private final TimeProvider timeProvider;
+    private final UserListQueryOrchestrator userListQueryOrchestrator;
 
     public DefaultUserService(
             UserRepository userRepository,
             PhoneValidator phoneValidator,
             TaxIdValidator taxIdValidator,
             CryptoService cryptoService,
-            TimeProvider timeProvider) {
+            TimeProvider timeProvider,
+            UserListQueryOrchestrator userListQueryOrchestrator) {
         this.userRepository = userRepository;
         this.phoneValidator = phoneValidator;
         this.taxIdValidator = taxIdValidator;
         this.cryptoService = cryptoService;
         this.timeProvider = timeProvider;
+        this.userListQueryOrchestrator = userListQueryOrchestrator;
     }
 
     @Override
@@ -40,13 +45,14 @@ public class DefaultUserService implements UserService {
     }
 
     @Override
-    public void create(CreateUserCommand command) {
+    public User create(CreateUserCommand command) {
         Objects.requireNonNull(command, "command must not be null");
 
         String taxId = taxIdValidator.normalizeAndValidate(command.taxId());
         if (userRepository.existsByTaxId(taxId)) {
             throw new DuplicateTaxIdException(taxId);
         }
+        Objects.requireNonNull(command.password(), "password must not be null");
         String normalizedPhone = phoneValidator.normalizeAndValidate(command.phone());
         String encryptedPassword = cryptoService.encrypt(command.password());
         String createdAt = timeProvider.nowFormatted();
@@ -59,9 +65,58 @@ public class DefaultUserService implements UserService {
                 normalizedPhone,
                 taxId,
                 createdAt,
-                List.of());
+                copyAddresses(command.addresses()));
 
-        userRepository.save(user);
+        return userRepository.save(user);
+    }
+
+    @Override
+    public Optional<User> patchUpdate(UUID id, UpdateUserCommand command) {
+        Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(command, "command must not be null");
+
+        return userRepository.findById(id)
+                .map(existing -> {
+                    String updatedTaxId = existing.taxId();
+                    if (command.taxId() != null) {
+                        updatedTaxId = taxIdValidator.normalizeAndValidate(command.taxId());
+                        if (!updatedTaxId.equals(existing.taxId()) && userRepository.existsByTaxId(updatedTaxId)) {
+                            throw new DuplicateTaxIdException(updatedTaxId);
+                        }
+                    }
+
+                    String updatedPhone = existing.phone();
+                    if (command.phone() != null) {
+                        updatedPhone = phoneValidator.normalizeAndValidate(command.phone());
+                    }
+
+                    List<Address> updatedAddresses = command.addresses() != null
+                            ? copyAddresses(command.addresses())
+                            : existing.addresses();
+
+                    User updated = new User(
+                            existing.id(),
+                            command.name() != null ? command.name() : existing.name(),
+                            command.email() != null ? command.email() : existing.email(),
+                            existing.password(),
+                            updatedPhone,
+                            updatedTaxId,
+                            existing.createdAt(),
+                            updatedAddresses);
+
+                    return userRepository.save(updated);
+                });
+    }
+
+    @Override
+    public boolean delete(UUID id) {
+        Objects.requireNonNull(id, "id must not be null");
+        return userRepository.deleteById(id);
+    }
+
+    @Override
+    public List<User> list(String filter, String sortedBy) {
+        return userListQueryOrchestrator.apply(userRepository.findAll(), filter, sortedBy);
     }
 
     @Override
@@ -72,5 +127,9 @@ public class DefaultUserService implements UserService {
         return userRepository.findByTaxId(normalizedTaxId)
                 .filter(user -> user.password() != null)
                 .filter(user -> cryptoService.decrypt(user.password()).equals(password));
+    }
+
+    private List<Address> copyAddresses(List<Address> addresses) {
+        return addresses == null ? List.of() : addresses.stream().map(Address::copy).toList();
     }
 }
