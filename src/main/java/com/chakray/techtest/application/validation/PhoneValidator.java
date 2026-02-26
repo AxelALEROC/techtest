@@ -24,6 +24,8 @@ public class PhoneValidator {
         return rawPhone
                 .trim()
                 .replace(" ", "")
-                .replace("-", "");
+                .replace("-", "")
+                .replace("(", "")
+                .replace(")", "");
     }
 }

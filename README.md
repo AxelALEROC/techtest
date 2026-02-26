@@ -19,5 +19,5 @@ $env:SPRING_PROFILES_ACTIVE="dev"
 ## AndresFormat (phone) assumption
 
 - Accepted formats: `10 digits` or `+countryCode` + `10 digits`
-- Current normalization removes spaces and dashes before validation
+- Current normalization removes spaces, dashes, and parentheses before validation
 - Regex in use (after normalization): `^(\\+\\d{1,3})?\\d{10}$`

@@ -25,6 +25,13 @@ class PhoneValidatorTest {
     }
 
     @Test
+    void shouldNormalizeParenthesesBeforeValidation() {
+        String normalized = validator.normalizeAndValidate("+52 (55) 1234-5678");
+
+        assertEquals("+525512345678", normalized);
+    }
+
+    @Test
     void shouldRejectInvalidLength() {
         assertThrows(InvalidPhoneException.class, () -> validator.normalizeAndValidate("12345"));
     }
@@ -32,5 +39,10 @@ class PhoneValidatorTest {
     @Test
     void shouldRejectNonNumericCharacters() {
         assertThrows(InvalidPhoneException.class, () -> validator.normalizeAndValidate("55AB345678"));
+    }
+
+    @Test
+    void shouldRejectWhenPlusSignIsNotLeadingAfterNormalization() {
+        assertThrows(InvalidPhoneException.class, () -> validator.normalizeAndValidate("55+12345678"));
     }
 }
