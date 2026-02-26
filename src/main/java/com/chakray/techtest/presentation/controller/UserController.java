@@ -1,13 +1,16 @@
 package com.chakray.techtest.presentation.controller;
 
+import com.chakray.techtest.application.service.CreateUserCommand;
 import com.chakray.techtest.application.service.UpdateUserCommand;
 import com.chakray.techtest.application.service.UserService;
+import com.chakray.techtest.domain.exception.DuplicateTaxIdException;
 import com.chakray.techtest.domain.exception.InvalidPhoneException;
 import com.chakray.techtest.domain.exception.InvalidTaxIdException;
 import com.chakray.techtest.domain.model.Address;
 import com.chakray.techtest.domain.model.User;
 import com.chakray.techtest.presentation.dto.AddressRequest;
 import com.chakray.techtest.presentation.dto.AddressResponse;
+import com.chakray.techtest.presentation.dto.CreateUserRequest;
 import com.chakray.techtest.presentation.dto.LoginRequest;
 import com.chakray.techtest.presentation.dto.UpdateUserRequest;
 import com.chakray.techtest.presentation.dto.UserResponse;
@@ -39,6 +42,18 @@ public class UserController {
                 .map(this::toResponse)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+    }
+
+    @PostMapping("/users")
+    public ResponseEntity<UserResponse> create(@RequestBody CreateUserRequest request) {
+        try {
+            User createdUser = userService.create(toCreateCommand(request));
+            return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(createdUser));
+        } catch (DuplicateTaxIdException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (InvalidPhoneException | InvalidTaxIdException | IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @DeleteMapping("/users/{id}")
@@ -94,6 +109,18 @@ public class UserController {
                 request.taxId(),
                 request.addresses() == null
                         ? null
+                        : request.addresses().stream().map(this::toAddress).toList());
+    }
+
+    private CreateUserCommand toCreateCommand(CreateUserRequest request) {
+        return new CreateUserCommand(
+                request.name(),
+                request.email(),
+                request.password(),
+                request.phone(),
+                request.taxId(),
+                request.addresses() == null
+                        ? List.of()
                         : request.addresses().stream().map(this::toAddress).toList());
     }
 
