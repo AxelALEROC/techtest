@@ -18,16 +18,19 @@ public class DefaultUserService implements UserService {
     private final PhoneValidator phoneValidator;
     private final TaxIdValidator taxIdValidator;
     private final CryptoService cryptoService;
+    private final TimeProvider timeProvider;
 
     public DefaultUserService(
             UserRepository userRepository,
             PhoneValidator phoneValidator,
             TaxIdValidator taxIdValidator,
-            CryptoService cryptoService) {
+            CryptoService cryptoService,
+            TimeProvider timeProvider) {
         this.userRepository = userRepository;
         this.phoneValidator = phoneValidator;
         this.taxIdValidator = taxIdValidator;
         this.cryptoService = cryptoService;
+        this.timeProvider = timeProvider;
     }
 
     @Override
@@ -46,6 +49,7 @@ public class DefaultUserService implements UserService {
         }
         String normalizedPhone = phoneValidator.normalizeAndValidate(command.phone());
         String encryptedPassword = cryptoService.encrypt(command.password());
+        String createdAt = timeProvider.nowFormatted();
 
         User user = new User(
                 UUID.randomUUID(),
@@ -54,7 +58,7 @@ public class DefaultUserService implements UserService {
                 encryptedPassword,
                 normalizedPhone,
                 taxId,
-                null,
+                createdAt,
                 List.of());
 
         userRepository.save(user);
